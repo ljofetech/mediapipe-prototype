@@ -1,0 +1,6 @@
+
+# OpenCV library for video and image processing
+opencv-python==4.9.0.80
+
+# MediaPipe for hand, pose, and face tracking
+mediapipe==0.10.5
