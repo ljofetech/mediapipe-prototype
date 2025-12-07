@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Gesture + Webcam</title>
+</head>
+
+<body>
+
+    <h2>Webcam Feed:</h2>
+    <video id="webcam" width="600" height="400" autoplay></video>
+
+    <br><br>
+
+    <button onclick="readGesture()">Read Gesture</button>
+    <p id="out"></p>
+
+    <script>
+        // Display webcam in browser
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                document.getElementById("webcam").srcObject = stream;
+            })
+            .catch(err => console.error("Webcam error:", err));
+
+        // Call Django API for gesture
+        async function readGesture() {
+            const res = await fetch("/gesture/");
+            const data = await res.json();
+            document.getElementById("out").innerText =
+                JSON.stringify(data, null, 2);
+        }
+    </script>
+
+</body>
+
+</html>
