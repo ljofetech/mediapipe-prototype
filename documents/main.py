@@ -9,39 +9,22 @@ hands_module = mp.solutions.hands
 cap = cv2.VideoCapture(0)
 
 
+def fist_detected(curl):
+    return all(f == 1 for f in curl)
+
+
 def is_palm_open(curl):
-    """
-    Palm open gesture:
-    All fingers must be open (0)
-    """
     return all(f == 0 for f in curl)
 
 
 def is_pointing(curl):
-    """
-    Pointing gesture:
-    index = open (0)
-    middle = curled (1)
-    ring = curled (1)
-    pinky = curled (1)
-    thumb = don't care (0 or 1)
-    """
     thumb, index, middle, ring, pinky = curl
-
     return index == 0 and middle == 1 and ring == 1 and pinky == 1
 
 
 def finger_curl_status(hand_landmarks):
-    """
-    Returns list of 0/1 for each finger:
-    [thumb, index, middle, ring, pinky]
-    1 = curled, 0 = open
-    """
-
-    # TIP landmarks
     tips = [4, 8, 12, 16, 20]
-    # PIP joints
-    pips = [6, 6, 10, 14, 18]
+    pips = [5, 6, 10, 14, 18]
 
     curl = []
 
@@ -49,10 +32,8 @@ def finger_curl_status(hand_landmarks):
         tip_y = hand_landmarks.landmark[tip_id].y
         pip_y = hand_landmarks.landmark[pip_id].y
 
-        # finger curled if the tip is lower (greater y value)
         curled = 1 if tip_y > pip_y else 0
         curl.append(curled)
-
     return curl
 
 
@@ -84,14 +65,15 @@ with hands_module.Hands(
 
                 # Calculate numeric data
                 curl = finger_curl_status(hand_landmarks)
-                fist_detected = all(f == 1 for f in curl)
+
+                fist = fist_detected(curl)
                 pointing = is_pointing(curl)
                 palm_open = is_palm_open(curl)
 
                 # Print data to terminal
-                if fist_detected:
+                if fist:
                     # print("Finger curl (thumb → pinky):", curl)
-                    print("Fist detected:", fist_detected)
+                    print("Fist detected:", fist)
                     # print("-" * 40)
                 if pointing:
                     # print("Finger curl (thumb → pinky):", curl)

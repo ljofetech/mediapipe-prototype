@@ -7,29 +7,28 @@ hands_module = mp.solutions.hands
 
 def finger_curl_status(hand_landmarks):
     tips = [4, 8, 12, 16, 20]
-    pips = [6, 6, 10, 14, 18]
+    pips = [5, 6, 10, 14, 18]
 
     curl = []
 
     for tip_id, pip_id in zip(tips, pips):
         tip_y = hand_landmarks.landmark[tip_id].y
         pip_y = hand_landmarks.landmark[pip_id].y
+
         curled = 1 if tip_y > pip_y else 0
         curl.append(curled)
+
     return curl
 
 
 def classify_gesture(curl):
-    # Fist
     if all(f == 1 for f in curl):
         return "fist"
 
-    # Pointing
     thumb, index, middle, ring, pinky = curl
     if index == 0 and middle == 1 and ring == 1 and pinky == 1:
         return "pointing"
 
-    # Palm open
     if all(f == 0 for f in curl):
         return "palm_open"
 
@@ -58,7 +57,12 @@ def detect_gesture():
         curl = finger_curl_status(hand)
         gesture = classify_gesture(curl)
 
+        h, w, _ = frame.shape
+        wrist = hand.landmark[0]
+        wrist_px = {"x": int(wrist.x * w), "y": int(wrist.y * h)}
+
         return {
             "gesture": gesture,
             "curl": curl,
+            "wrist": wrist_px,
         }
