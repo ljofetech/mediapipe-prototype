@@ -1,4 +1,5 @@
 from django.http import JsonResponse
+
 from .hand_detector import detect_gesture
 
 

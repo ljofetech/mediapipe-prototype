@@ -17,8 +17,9 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
-from vision.views import get_gesture
 from django.views.generic import TemplateView
+
+from vision.views import get_gesture
 
 urlpatterns = [
     path("admin/", admin.site.urls),

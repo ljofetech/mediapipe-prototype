@@ -10,6 +10,7 @@ def finger_curl_status(hand_landmarks):
     pips = [6, 6, 10, 14, 18]
 
     curl = []
+
     for tip_id, pip_id in zip(tips, pips):
         tip_y = hand_landmarks.landmark[tip_id].y
         pip_y = hand_landmarks.landmark[pip_id].y
