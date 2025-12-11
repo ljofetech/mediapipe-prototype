@@ -1,35 +1,72 @@
 <!DOCTYPE html>
 <html>
 
-<head>
-    <title>Gesture + Webcam</title>
-</head>
-
 <body>
 
-    <h2>Webcam Feed:</h2>
-    <video id="webcam" width="600" height="400" autoplay></video>
+    <h2>Real-time Webcam Streaming → Django → Gestures</h2>
 
-    <br><br>
+    <video id="webcam" width="400" autoplay></video>
+    <canvas id="canvas" width="400" height="300" style="display:none;"></canvas>
 
-    <button onclick="readGesture()">Read Gesture</button>
-    <p id="out"></p>
+    <pre id="output"></pre>
 
     <script>
-        // Display webcam in browser
+        // The line `let socket = new WebSocket("ws://127.0.0.1:8000/ws/gesture/");` is creating a new
+        // WebSocket connection to the server at `ws://127.0.0.1:8000/ws/gesture/`. This WebSocket
+        // connection allows for real-time communication between the client-side JavaScript code
+        // running in the browser and the server.
+        let socket = new WebSocket("ws://127.0.0.1:8000/ws/gesture/");
+
+        // The commented lines `// socket.onerror = (e) => console.log("WS error:", e);` and `// socket.onclose
+        // = (e) => console.log("WS closed:", e.code, e.reason);` are setting up event handlers for the
+        // WebSocket connection.
+        socket.onerror = (e) => console.log("WS error:", e);
+        socket.onclose = (e) => console.log("WS closed:", e.code, e.reason);
+
+        // The code snippet `navigator.mediaDevices.getUserMedia({ video: true })` is requesting access to the
+        // user's webcam video stream. Once the user grants permission, the stream is captured and passed to
+        // the `then` method as `stream`. -->
         navigator.mediaDevices.getUserMedia({ video: true })
             .then(stream => {
                 document.getElementById("webcam").srcObject = stream;
-            })
-            .catch(err => console.error("Webcam error:", err));
 
-        // Call Django API for gesture
-        async function readGesture() {
-            const res = await fetch("/gesture/");
-            const data = await res.json();
-            document.getElementById("out").innerText =
-                JSON.stringify(data, null, 2);
+                // The code `setInterval(sendFrame, 500);` is setting up a timer that repeatedly calls
+                // the `sendFrame()` function at a specified interval of 500 milliseconds (0.5
+                // seconds). This means that every 500 milliseconds, the `sendFrame()` function will be
+                // executed, capturing a frame from the webcam video stream, converting it to a data
+                // URL in JPEG format, and sending this frame data to the Django server via a WebSocket
+                // connection. This interval essentially controls the frame rate at which frames are
+                // sent to the server for processing or display.
+                setInterval(sendFrame, 500);
+            });
+
+        // The `sendFrame()` function in the provided code snippet is responsible for capturing a frame from
+        // the webcam video stream, converting it to a data URL in JPEG format, and then sending this frame
+        // data to the Django server via a WebSocket connection.
+        function sendFrame() {
+            let video = document.getElementById("webcam");
+            let canvas = document.getElementById("canvas");
+            let ctx = canvas.getContext("2d");
+
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let dataURL = canvas.toDataURL("image/jpeg");
+
+            if (socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ frame: dataURL }));
+            } else {
+                console.warn("Socket not open:", socket.readyState)
+            }
+
         }
+
+        // The code snippet `socket.onmessage` is setting up an event handler for the WebSocket connection.
+        // When a message is received from the server over the WebSocket connection, this event handler
+        // function is triggered.
+        socket.onmessage = function (e) {
+            let data = JSON.parse(e.data);
+            document.getElementById("output").innerText =
+                JSON.stringify(data, null, 2);
+        };
     </script>
 
 </body>

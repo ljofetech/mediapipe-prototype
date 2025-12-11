@@ -1,4 +1,4 @@
-## 📌 **1. MediaPipe GitHub Repository**
+# 📌 **1. MediaPipe GitHub Repository**
 
 **URL:** (Google’s official GitHub repo for MediaPipe)
 
@@ -31,3 +31,5 @@ It is useful when:
 * Removing audio dependencies
 * Fixing conflicts with other libraries
 * Cleaning up unused packages
+
+python -m daphne -p 8000 handapi.asgi:application

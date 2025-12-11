@@ -53,7 +53,6 @@ with hands_module.Hands(
 
         # Process hands
         hand_results = hands_detector.process(frame_rgb)
-
         frame_rgb.flags.writeable = True
 
         # Convert back to BGR for OpenCV
@@ -70,19 +69,23 @@ with hands_module.Hands(
                 pointing = is_pointing(curl)
                 palm_open = is_palm_open(curl)
 
+                h, w, _ = frame.shape
+                wrist = hand_results.multi_hand_landmarks[0].landmark[0]
+                wrist_px = {"x": int(wrist.x * w), "y": int(wrist.y * h)}
+
                 # Print data to terminal
                 if fist:
                     # print("Finger curl (thumb → pinky):", curl)
                     print("Fist detected:", fist)
-                    # print("-" * 40)
+                    print(wrist_px)
                 if pointing:
                     # print("Finger curl (thumb → pinky):", curl)
                     print("Pointing ➡️ :", pointing)
-                    # print("-" * 40)
+                    print(wrist_px)
                 if palm_open:
                     # print("Finger curl (thumb → pinky):", curl)
                     print("Palm Open 🖐️ :", palm_open)
-                    # print("-" * 40)
+                    print(wrist_px)
                 else:
                     print("-")
 

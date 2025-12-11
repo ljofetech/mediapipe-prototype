@@ -1,12 +1,17 @@
-# Required version of Python: 3.7.0 or higher
+# Required version of Python: 3.10.0
+
+# Redis-backed ASGI channel layer implementation
+channels-redis==4.3.0
+channels==4.3.2
 
 # The main framework
+django-filter==25.2
 django==5.2.9
 djangorestframework==3.16.1
-django-filter==25.2
 markdown==3.10
 
 # System utilities and configuration
-opencv-python==4.9.0.80
+daphne==4.2.1
 mediapipe==0.10.5
+opencv-python==4.9.0.80
 python-dotenv==1.1.1

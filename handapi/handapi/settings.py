@@ -43,13 +43,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Packages ↓
-    # "rest_framework",
-    # "",
-    # "",
+    "channels",
     # Apps ↓
     "vision",
-    # "",
-    # "",
 ]
 
 MIDDLEWARE = [
@@ -84,6 +80,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "handapi.wsgi.application"
 
+# The line `ASGI_APPLICATION = "handapi.asgi.application"` in the Django settings file is specifying
+# the ASGI (Asynchronous Server Gateway Interface) application that should be used for handling
+# asynchronous tasks and WebSocket connections in the Django project.
+ASGI_APPLICATION = "handapi.asgi.application"
+
+# The line `REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")` is setting the value of
+# the `REDIS_URL` variable by retrieving the value of the environment variable named "REDIS_URL". If
+# the environment variable is not set, it defaults to "redis://127.0.0.1:6379/0".
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+
+# The `CHANNEL_LAYERS` setting in Django with Channels is used to configure the communication layer
+# that allows Django to handle WebSockets and other asynchronous tasks.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [REDIS_URL],
+        },
+    },
+}
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
@@ -136,14 +152,3 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-# Djangorestframework Settings ↓
-# REST_FRAMEWORK = {
-#     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
-#     "PAGE_SIZE": 10,
-#     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-#     "DEFAULT_RENDERER_CLASSES": [
-#         "rest_framework.renderers.JSONRenderer",
-#     ],
-#     "DEFAULT_PARSER_CLASSES": ("rest_framework.parsers.JSONParser",),
-# }
