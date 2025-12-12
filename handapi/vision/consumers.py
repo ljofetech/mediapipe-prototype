@@ -65,4 +65,16 @@ class GestureConsumer(AsyncWebsocketConsumer):
         curl = finger_curl_status(hand)
         gesture = classify_gesture(curl)
 
-        await self.send(json.dumps({"gesture": gesture, "curl": curl}))
+        h, w, _ = frame.shape
+        wrist = hand.landmark[0]
+        wrist_px = {"x": int(wrist.x * w), "y": int(wrist.y * h)}
+
+        await self.send(
+            json.dumps(
+                {
+                    "gesture": gesture,
+                    "curl": curl,
+                    "wrist": wrist_px,
+                }
+            )
+        )

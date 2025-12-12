@@ -1,4 +1,6 @@
-# 📌 **1. MediaPipe GitHub Repository**
+# Extra information
+
+## 📌 **1. MediaPipe GitHub Repository**
 
 **URL:** (Google’s official GitHub repo for MediaPipe)
 
@@ -32,4 +34,31 @@ It is useful when:
 * Fixing conflicts with other libraries
 * Cleaning up unused packages
 
+## 📌 **4. Running the ASGI Server with Daphne**
+
+This project uses **Daphne** as the ASGI server to run the application defined in `handapi.asgi:application`.
+
+To start the server, run:
+
+```bash
 python -m daphne -p 8000 handapi.asgi:application
+```
+
+### What This Command Does
+
+* **python -m daphne**
+  Runs Daphne as a Python module.
+
+* **-p 8000**
+  Specifies the port number. The server will be available at:
+  `http://127.0.0.1:8000/`
+
+* **handapi.asgi:application**
+  Points Daphne to the ASGI application instance.
+
+  * `handapi.asgi` → the module containing the ASGI configuration
+  * `application` → the ASGI application object that Daphne should serve
+
+### When to Use
+
+Use this command whenever you want to run the ASGI server in a local development environment or in a simple production-like setup without additional process managers.
