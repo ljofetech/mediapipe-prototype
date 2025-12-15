@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  web:
+    container_name: handapi_web 
+    build: ./handapi
+    volumes:
+      - ./handapi:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=handapi.settings
+    env_file:
+      - ./.env
+    command: python -m daphne -b 0.0.0.0 -p 8000 handapi.asgi:application
+    restart: always
